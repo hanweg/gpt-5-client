@@ -1,0 +1,104 @@
+<UserControl x:Class="ChatGPT5Client.WPF.Controls.LoomVisualizationControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:ChatGPT5Client.WPF.Controls"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        
+        <!-- Toolbar -->
+        <ToolBar Grid.Row="0">
+            <Button Command="{Binding RefreshCommand}" ToolTip="Refresh Graph">
+                <materialDesign:PackIcon Kind="Refresh"/>
+            </Button>
+            <Separator/>
+            <Button Command="{Binding ZoomInCommand}" ToolTip="Zoom In">
+                <materialDesign:PackIcon Kind="MagnifyPlus"/>
+            </Button>
+            <Button Command="{Binding ZoomOutCommand}" ToolTip="Zoom Out">
+                <materialDesign:PackIcon Kind="MagnifyMinus"/>
+            </Button>
+            <Button Command="{Binding ResetZoomCommand}" ToolTip="Reset Zoom">
+                <materialDesign:PackIcon Kind="MagnifyExpand"/>
+            </Button>
+            <Separator/>
+            <TextBlock Text="Layout:" VerticalAlignment="Center" Margin="5,0"/>
+            <ComboBox SelectedIndex="{Binding LayoutTypeIndex}" Width="120">
+                <ComboBoxItem>Tree</ComboBoxItem>
+                <ComboBoxItem>Force-Directed</ComboBoxItem>
+                <ComboBoxItem>Radial</ComboBoxItem>
+            </ComboBox>
+        </ToolBar>
+        
+        <!-- Graph Canvas -->
+        <ScrollViewer Grid.Row="1" 
+                      HorizontalScrollBarVisibility="Auto" 
+                      VerticalScrollBarVisibility="Auto"
+                      Background="{DynamicResource MaterialDesignPaper}">
+            <Grid>
+                <Canvas x:Name="GraphCanvas"
+                        Width="2000" Height="2000"
+                        RenderTransformOrigin="0.5,0.5">
+                    <Canvas.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform x:Name="ZoomTransform" ScaleX="1" ScaleY="1"/>
+                            <TranslateTransform x:Name="PanTransform"/>
+                        </TransformGroup>
+                    </Canvas.RenderTransform>
+                </Canvas>
+                
+                <!-- Overlay for loading/empty state -->
+                <Grid Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisConverter}}">
+                    <ProgressBar IsIndeterminate="True" 
+                                 Width="100" Height="100"
+                                 Style="{StaticResource MaterialDesignCircularProgressBar}"
+                                 HorizontalAlignment="Center"
+                                 VerticalAlignment="Center"/>
+                </Grid>
+                
+                <TextBlock Text="No conversation selected or no graph data available"
+                           Visibility="{Binding HasNoData, Converter={StaticResource BoolToVisConverter}}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           FontSize="16"
+                           Opacity="0.5"/>
+            </Grid>
+        </ScrollViewer>
+        
+        <!-- Legend -->
+        <Border Grid.Row="2" 
+                Background="{DynamicResource MaterialDesignToolBarBackground}"
+                Padding="10,5">
+            <WrapPanel Orientation="Horizontal">
+                <StackPanel Orientation="Horizontal" Margin="0,0,20,0">
+                    <Ellipse Width="12" Height="12" Fill="{DynamicResource PrimaryHueMidBrush}" Margin="0,0,5,0"/>
+                    <TextBlock Text="Conversation" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,20,0">
+                    <Rectangle Width="12" Height="2" Fill="{DynamicResource PrimaryHueDarkBrush}" Margin="0,0,5,0"/>
+                    <TextBlock Text="Fork" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,20,0">
+                    <Rectangle Width="12" Height="2" Fill="{DynamicResource SecondaryHueMidBrush}" Margin="0,0,5,0">
+                        <Rectangle.StrokeDashArray>
+                            <DoubleCollection>2,2</DoubleCollection>
+                        </Rectangle.StrokeDashArray>
+                    </Rectangle>
+                    <TextBlock Text="Merge" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="12" Height="12" Fill="{DynamicResource AccentHueMidBrush}" Margin="0,0,5,0"/>
+                    <TextBlock Text="Current" VerticalAlignment="Center"/>
+                </StackPanel>
+            </WrapPanel>
+        </Border>
+    </Grid>
+</UserControl>
